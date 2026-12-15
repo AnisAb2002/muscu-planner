@@ -1,8 +1,17 @@
 services:
-  app:
-    image: ${IMAGE}                 # fournie par le pipeline (image versionnée)
+  caddy:
+    image: caddy:2
+    command: caddy reverse-proxy --from ${DOMAIN} --to app:80
     ports:
       - "80:80"
+      - "443:443"
+    volumes:
+      - caddy_data:/data          # garde le certificat entre deux redémarrages
+    deploy:
+      replicas: 1
+
+  app:
+    image: ${IMAGE}                 # fournie par le pipeline (image versionnée)
     secrets:
       - source: app_env
         target: /var/www/.env       # monté HORS du dossier web : non téléchargeable
@@ -16,6 +25,9 @@ services:
       rollback_config:
         parallelism: 1
         order: stop-first
+
+volumes:
+  caddy_data:
 
 secrets:
   app_env:

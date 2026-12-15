@@ -61,6 +61,7 @@ jobs:
     env:
       VERSION: ${{ github.ref_name }}
       HOST: ${{ vars.MASTER_HOST }}
+      DOMAIN: ${{ vars.DOMAIN }}
       IMAGE: ${{ needs.build.outputs.image }}
     steps:
       - uses: actions/checkout@v7
@@ -94,14 +95,14 @@ jobs:
           # La VM doit pouvoir télécharger l'image depuis ghcr.io
           echo "$GHCR_TOKEN" | ssh deploy@"$HOST" "docker login ghcr.io -u '$ACTOR' --password-stdin"
           ssh deploy@"$HOST" \
-            "IMAGE='$IMAGE' APP_ENV_SECRET='app_env_${VERSION}' \
+            "IMAGE='$IMAGE' APP_ENV_SECRET='app_env_${VERSION}' DOMAIN='$DOMAIN' \
              docker stack deploy --with-registry-auth -c /tmp/compose.yml my-app"
 
       - name: Vérifier que la bonne version est servie
         run: |
           OK=0
-          for i in $(seq 1 18); do
-            if curl -fsS "http://$HOST/health.php" | grep -q "\"version\":\"$VERSION\""; then
+          for i in $(seq 1 24); do
+            if curl -fsS "https://$DOMAIN/health.php" | grep -q "\"version\":\"$VERSION\""; then
               OK=1; break
             fi
             sleep 10
@@ -112,6 +113,6 @@ jobs:
           fi
           echo "Version $VERSION détectée. Attente de la fin de la fenêtre de surveillance (40 s)..."
           sleep 40
-          curl -fsS "http://$HOST/health.php" | grep -q "\"version\":\"$VERSION\"" \
+          curl -fsS "https://$DOMAIN/health.php" | grep -q "\"version\":\"$VERSION\"" \
             || { echo "La version a été annulée par un rollback"; exit 1; }
-          echo "Déploiement de $VERSION validé" >> $GITHUB_STEP_SUMMARY
+          echo "Déploiement de $VERSION validé sur https://$DOMAIN" >> $GITHUB_STEP_SUMMARY

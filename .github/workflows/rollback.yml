@@ -26,4 +26,4 @@ jobs:
       - name: Résumé
         run: |
           sleep 15
-          curl -fsS "http://${{ vars.MASTER_HOST }}/health.php" >> $GITHUB_STEP_SUMMARY
+          curl -fsS "https://${{ vars.DOMAIN }}/health.php" >> $GITHUB_STEP_SUMMARY

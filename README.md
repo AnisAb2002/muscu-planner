@@ -28,7 +28,7 @@ git tag vX.Y.Z → [test] → [build + push ghcr.io] → [deploy SSH] → VM (Do
 | 1 | Déclenchement par événements Git | `push`/`pull_request` (CI), tag `v*` (release) |
 | 2 | Tests et validation | `php -l` + `tests/test.php` |
 | 3 | Image Docker versionnée | tag de l'image = tag Git |
-| 4 | Publication dans un registry | `ghcr.io/À_REMPLACER_USER/gym-planner` |
+| 4 | Publication dans un registry | `ghcr.io/AnisAb2002/muscu-planner` |
 | 5 | Déploiement automatique | SSH + `docker stack deploy` sur une VM |
 | 6 | Secrets sécurisés | GitHub Environment `production` + Docker Secret versionné |
 | 7 | Retour arrière | `failure_action: rollback` + workflow `rollback.yml` |
