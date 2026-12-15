@@ -1,0 +1,23 @@
+services:
+  app:
+    image: ${IMAGE}                 # fournie par le pipeline (image versionnée)
+    ports:
+      - "80:80"
+    secrets:
+      - source: app_env
+        target: /var/www/.env       # monté HORS du dossier web : non téléchargeable
+    deploy:
+      replicas: 2                   # 2 copies de l'application
+      update_config:
+        parallelism: 1              # remplacer 1 conteneur à la fois
+        order: start-first          # démarrer le nouveau AVANT d'arrêter l'ancien (zéro coupure)
+        monitor: 30s                # surveiller 30 s après la mise à jour
+        failure_action: rollback    # en cas d'échec : retour automatique
+      rollback_config:
+        parallelism: 1
+        order: stop-first
+
+secrets:
+  app_env:
+    external: true                  # le secret existe déjà dans Swarm (créé par le pipeline)
+    name: ${APP_ENV_SECRET}         # nom versionné : app_env_v1.0.0
