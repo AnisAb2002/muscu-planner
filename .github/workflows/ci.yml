@@ -1,0 +1,35 @@
+name: CI
+
+# Événements : quand le workflow se déclenche
+on:
+  push:
+    branches: ["**"]     # tout push sur n'importe quelle branche
+  pull_request:          # ouverture / mise à jour d'une pull request
+
+# Principe du moindre privilège : lecture seule du dépôt
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest     # le runner : machine fournie par GitHub
+    steps:
+      - uses: actions/checkout@v7
+
+      # vérifie la syntaxe des fichiers PHP et lancer test
+      - name: Syntaxe + tests PHP
+        run: |
+          docker run --rm -v "$PWD":/app -w /app php:8.5.13-cli sh -c '
+            for f in $(find src tests -name "*.php"); do
+              php -l "$f" || exit 1
+            done
+            php tests/test.php'
+
+      # résumé lisible
+      - name: Résumé
+        if: always()
+        run: |
+          echo "## Résultat de la CI" >> $GITHUB_STEP_SUMMARY
+          echo "- Statut : ${{ job.status }}" >> $GITHUB_STEP_SUMMARY
+          echo "- Commit : ${{ github.sha }}" >> $GITHUB_STEP_SUMMARY
+          echo "- Ref : ${{ github.ref_name }}" >> $GITHUB_STEP_SUMMARY
